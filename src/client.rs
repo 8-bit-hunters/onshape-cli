@@ -1,14 +1,11 @@
-use crate::models::WorkspaceInfo;
-use base64::{Engine as _, engine::general_purpose};
-use reqwest::Client;
-use ring::hmac;
-use ring::rand::{SecureRandom, SystemRandom};
-use std::time::SystemTime;
+use crate::auth::{Authenticated, HmacAuthentication, Key};
+use crate::schema::WorkspaceInfo;
+use reqwest::{Client, Method};
 use url::Url;
 
 pub struct OnshapeClient {
-    access_key: String,
-    secret_key: String,
+    access_key: Key,
+    secret_key: Key,
     base_url: Url,
     http: Client,
 }
@@ -18,29 +15,6 @@ impl OnshapeClient {
         OnshapeClientBuilder::default()
     }
 
-    fn sign(
-        &self,
-        method: &str,
-        url: &Url,
-        nonce: &str,
-        auth_date: &str,
-        content_type: &str,
-    ) -> String {
-        println!("Signing path: {}", url.path());
-        let url_path = url.path();
-        let url_query = url.query().unwrap_or("");
-
-        let signing_string =
-            format!("{method}\n{nonce}\n{auth_date}\n{content_type}\n{url_path}\n{url_query}\n")
-                .to_lowercase();
-
-        let key = hmac::Key::new(hmac::HMAC_SHA256, self.secret_key.as_bytes());
-        let tag = hmac::sign(&key, signing_string.as_bytes());
-        let hmac_base64 = general_purpose::STANDARD.encode(tag.as_ref());
-
-        format!("On {}:HmacSHA256:{}", self.access_key, hmac_base64)
-    }
-
     pub async fn get_document_workspaces(
         &self,
         did: &str,
@@ -48,19 +22,12 @@ impl OnshapeClient {
         let path = format!("/api/documents/d/{did}/workspaces");
         let url = self.base_url.join(&path).unwrap();
 
-        let nonce = generate_nonce();
-        let auth_date = httpdate::fmt_http_date(SystemTime::now());
-        let content_type = "application/json";
-
-        let auth_header = self.sign("GET", &url, &nonce, &auth_date, content_type);
+        let headers = self.signed_headers(Method::GET, &url).unwrap();
 
         let response = self
             .http
             .get(url)
-            .header("Authorization", auth_header)
-            .header("On-Nonce", nonce)
-            .header("Date", auth_date)
-            .header("Content-Type", content_type)
+            .headers(headers)
             .send()
             .await?
             .error_for_status()?;
@@ -69,21 +36,33 @@ impl OnshapeClient {
     }
 }
 
+impl Authenticated for OnshapeClient {
+    fn get_access_key(&self) -> &Key {
+        &self.access_key
+    }
+
+    fn get_secret_key(&self) -> &Key {
+        &self.secret_key
+    }
+}
+
+impl HmacAuthentication for OnshapeClient {}
+
 #[derive(Default)]
 pub struct OnshapeClientBuilder {
-    access_key: Option<String>,
-    secret_key: Option<String>,
+    access_key: Option<Key>,
+    secret_key: Option<Key>,
     base_url: Option<Url>,
 }
 
 impl OnshapeClientBuilder {
-    pub fn access_key(mut self, key: impl Into<String>) -> Self {
-        self.access_key = Some(key.into());
+    pub fn access_key(mut self, key: Key) -> Self {
+        self.access_key = Some(key);
         self
     }
 
-    pub fn secret_key(mut self, key: impl Into<String>) -> Self {
-        self.secret_key = Some(key.into());
+    pub fn secret_key(mut self, key: Key) -> Self {
+        self.secret_key = Some(key);
         self
     }
 
@@ -101,11 +80,4 @@ impl OnshapeClientBuilder {
         };
         Ok(client)
     }
-}
-
-fn generate_nonce() -> String {
-    let rng = SystemRandom::new();
-    let mut bytes = [0u8; 16];
-    rng.fill(&mut bytes).unwrap();
-    general_purpose::STANDARD.encode(bytes)
 }

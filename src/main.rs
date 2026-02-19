@@ -1,5 +1,8 @@
+use crate::auth::Key;
 use crate::client::OnshapeClient;
 
+mod api;
+mod auth;
 mod client;
 mod schema;
 
@@ -7,8 +10,8 @@ mod schema;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
 
-    let access_key = std::env::var("ONSHAPE_ACCESS_KEY")?;
-    let secret_key = std::env::var("ONSHAPE_SECRET_KEY")?;
+    let access_key = Key::new(std::env::var("ONSHAPE_ACCESS_KEY")?.into_bytes());
+    let secret_key = Key::new(std::env::var("ONSHAPE_SECRET_KEY")?.into_bytes());
 
     let client = OnshapeClient::builder()
         .access_key(access_key)
