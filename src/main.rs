@@ -1,7 +1,7 @@
 use crate::client::OnshapeClient;
 
 mod client;
-mod models;
+mod schema;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
