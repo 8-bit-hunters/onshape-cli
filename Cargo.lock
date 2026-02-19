@@ -634,6 +634,7 @@ dependencies = [
  "serde",
  "tokio",
  "url",
+ "zeroize",
 ]
 
 [[package]]
