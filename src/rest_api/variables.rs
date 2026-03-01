@@ -1,5 +1,5 @@
 use crate::auth::HmacAuthentication;
-use crate::rest_api::schema::VariableTable;
+use crate::rest_api::schema::{VariableInfo, VariableTable};
 use crate::rest_api::{API_VERSION, Client};
 use reqwest::Method;
 
@@ -36,12 +36,44 @@ pub trait Variables: Client + HmacAuthentication {
 
         response.json::<Vec<VariableTable>>().await
     }
+
+    #[allow(async_fn_in_trait)]
+    async fn set_variables(
+        &self,
+        document_id: &str,
+        workspace_id: &str,
+        element_id: &str,
+        variables: Vec<VariableInfo>,
+    ) -> Result<(), reqwest::Error> {
+        let path = format!(
+            "api/{API_VERSION}/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+        );
+        let url = self
+            .base_url()
+            .join(&path)
+            .expect("Failed to create URL endpoint");
+
+        let headers = self
+            .signed_headers(Method::POST, &url)
+            .expect("Failed to create headers");
+
+        self.http()
+            .post(url)
+            .headers(headers)
+            .json(&variables)
+            .send()
+            .await?
+            .error_for_status()?;
+
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::auth::{Authenticated, Key};
+    use crate::rest_api::schema::{VariableInfo, VariableType};
     use serde_json::json;
     use url::Url;
     use wiremock::matchers::{method, path, query_param};
@@ -129,5 +161,75 @@ mod tests {
         // Then
         assert_eq!(result.len(), 1);
         assert_eq!(result[0].variables[0].name, "width");
+        assert_eq!(result[0].variables[0].value, None);
+        assert_eq!(result[0].variables[0].variable_type, VariableType::Length);
+        assert_eq!(result[0].variables[0].expression, "45 mm");
+        assert_eq!(result[0].variables[0].description, "auto-generated");
+    }
+
+    #[tokio::test]
+    async fn test_set_variables() {
+        // Given
+        let document_id = "did";
+        let workspace_id = "wid";
+        let element_id = "eid";
+
+        let expected_body = json!([
+            {
+                "name": "length",
+                "type": "LENGTH",
+                "description": "box length",
+                "expression": "30 mm"
+            },
+            {
+                "name": "width",
+                "type": "LENGTH",
+                "description": "box width",
+                "expression": "25 mm"
+            }
+        ]);
+
+        let mock_server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path(format!(
+                "api/v14/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+            )))
+            .and(wiremock::matchers::body_json(expected_body))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({})))
+            .expect(1)
+            .mount(&mock_server)
+            .await;
+
+        let client = MockClient::new(mock_server.uri());
+
+        let vars = vec![
+            VariableInfo {
+                name: "length".to_string(),
+                variable_type: VariableType::Length,
+                expression: "30 mm".to_string(),
+                description: "box length".to_string(),
+                value: None,
+            },
+            VariableInfo {
+                name: "width".to_string(),
+                variable_type: VariableType::Length,
+                expression: "25 mm".to_string(),
+                description: "box width".to_string(),
+                value: None,
+            },
+        ];
+
+        // When
+        let result = client
+            .set_variables(document_id, workspace_id, element_id, vars)
+            .await;
+
+        // Then
+        let requests = mock_server.received_requests().await.unwrap();
+        assert!(
+            result.is_ok(),
+            "Test Failed\nWiremock received requests: {:#?}",
+            requests
+        );
     }
 }
