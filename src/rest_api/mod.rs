@@ -1,6 +1,5 @@
 use url::Url;
 
-pub mod configuration;
 pub mod schema;
 pub mod variables;
 

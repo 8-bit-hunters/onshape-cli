@@ -1,6 +1,6 @@
 use onshape_api::auth::Key;
 use onshape_api::client::OnshapeClient;
-use onshape_api::rest_api::configuration::OnshapeEnvironment;
+use onshape_api::configuration::OnshapeEnvironment;
 use onshape_api::rest_api::variables::Variables;
 
 #[tokio::main]

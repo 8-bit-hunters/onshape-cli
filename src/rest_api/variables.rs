@@ -1,5 +1,5 @@
 use crate::auth::HmacAuthentication;
-use crate::rest_api::configuration::OnshapeEnvironment;
+use crate::configuration::OnshapeEnvironment;
 use crate::rest_api::schema::{VariableInfo, VariableTable};
 use crate::rest_api::{API_VERSION, Client};
 use reqwest::Method;
