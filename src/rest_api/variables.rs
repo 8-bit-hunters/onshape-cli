@@ -37,3 +37,97 @@ pub trait Variables: Client + HmacAuthentication {
         response.json::<Vec<VariableTable>>().await
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::auth::{Authenticated, Key};
+    use serde_json::json;
+    use url::Url;
+    use wiremock::matchers::{method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    struct MockClient {
+        base_url: Url,
+        http: reqwest::Client,
+        access_key: Key,
+        secret_key: Key,
+    }
+
+    impl MockClient {
+        fn new(uri: String) -> Self {
+            Self {
+                base_url: Url::parse(uri.as_str()).expect("Failed to parse url"),
+                http: reqwest::Client::new(),
+                access_key: Key::from("ak"),
+                secret_key: Key::from("sk"),
+            }
+        }
+    }
+
+    impl Variables for MockClient {}
+
+    impl Client for MockClient {
+        fn http(&self) -> &reqwest::Client {
+            &self.http
+        }
+
+        fn base_url(&self) -> &Url {
+            &self.base_url
+        }
+    }
+
+    impl HmacAuthentication for MockClient {}
+
+    impl Authenticated for MockClient {
+        fn get_access_key(&self) -> &Key {
+            &self.access_key
+        }
+
+        fn get_secret_key(&self) -> &Key {
+            &self.secret_key
+        }
+    }
+
+    #[tokio::test]
+    async fn test_get_variables() {
+        // Given
+        let document_id = "did";
+        let workspace_id = "wid";
+        let element_id = "eid";
+
+        let response_body = json!([{
+            "variablesStudioReference": null,
+            "variables": [
+                {
+                    "type": "LENGTH",
+                    "name": "width",
+                    "value": null,
+                    "expression": "45 mm",
+                    "description": "auto-generated"
+                }
+            ]
+        }]);
+
+        let mock_server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path(format!(
+                "/api/v14/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+            )))
+            .and(query_param("includeValuesAndReferencedVariables", "true"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(response_body))
+            .mount(&mock_server)
+            .await;
+        let client = MockClient::new(mock_server.uri());
+
+        // When
+        let result = client
+            .get_variables(document_id, workspace_id, element_id)
+            .await
+            .expect("Failed to get variables");
+
+        // Then
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].variables[0].name, "width");
+    }
+}
