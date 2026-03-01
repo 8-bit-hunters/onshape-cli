@@ -1,4 +1,5 @@
 use crate::auth::HmacAuthentication;
+use crate::rest_api::configuration::OnshapeEnvironment;
 use crate::rest_api::schema::{VariableInfo, VariableTable};
 use crate::rest_api::{API_VERSION, Client};
 use reqwest::Method;
@@ -7,12 +8,11 @@ pub trait Variables: Client + HmacAuthentication {
     #[allow(async_fn_in_trait)]
     async fn get_variables(
         &self,
-        document_id: &str,
-        workspace_id: &str,
-        element_id: &str,
+        environment: &OnshapeEnvironment,
     ) -> Result<Vec<VariableTable>, reqwest::Error> {
         let path = format!(
-            "/api/{API_VERSION}/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+            "/api/{API_VERSION}/variables/d/{}/w/{}/e/{}/variables",
+            environment.document_id, environment.workspace_id, environment.element_id,
         );
         let mut url = self
             .base_url()
@@ -40,13 +40,12 @@ pub trait Variables: Client + HmacAuthentication {
     #[allow(async_fn_in_trait)]
     async fn set_variables(
         &self,
-        document_id: &str,
-        workspace_id: &str,
-        element_id: &str,
+        environment: &OnshapeEnvironment,
         variables: Vec<VariableInfo>,
     ) -> Result<(), reqwest::Error> {
         let path = format!(
-            "api/{API_VERSION}/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+            "/api/{API_VERSION}/variables/d/{}/w/{}/e/{}/variables",
+            environment.document_id, environment.workspace_id, environment.element_id,
         );
         let url = self
             .base_url()
@@ -124,9 +123,11 @@ mod tests {
     #[tokio::test]
     async fn test_get_variables() {
         // Given
-        let document_id = "did";
-        let workspace_id = "wid";
-        let element_id = "eid";
+        let environment = OnshapeEnvironment {
+            document_id: "did".to_string(),
+            workspace_id: "wid".to_string(),
+            element_id: "eid".to_string(),
+        };
 
         let response_body = json!([{
             "variablesStudioReference": null,
@@ -144,7 +145,8 @@ mod tests {
         let mock_server = MockServer::start().await;
         Mock::given(method("GET"))
             .and(path(format!(
-                "/api/v14/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+                "/api/v14/variables/d/{}/w/{}/e/{}/variables",
+                environment.document_id, environment.workspace_id, environment.element_id,
             )))
             .and(query_param("includeValuesAndReferencedVariables", "true"))
             .respond_with(ResponseTemplate::new(200).set_body_json(response_body))
@@ -154,7 +156,7 @@ mod tests {
 
         // When
         let result = client
-            .get_variables(document_id, workspace_id, element_id)
+            .get_variables(&environment)
             .await
             .expect("Failed to get variables");
 
@@ -170,9 +172,11 @@ mod tests {
     #[tokio::test]
     async fn test_set_variables() {
         // Given
-        let document_id = "did";
-        let workspace_id = "wid";
-        let element_id = "eid";
+        let environment = OnshapeEnvironment {
+            document_id: "did".to_string(),
+            workspace_id: "wid".to_string(),
+            element_id: "eid".to_string(),
+        };
 
         let expected_body = json!([
             {
@@ -192,7 +196,8 @@ mod tests {
         let mock_server = MockServer::start().await;
         Mock::given(method("POST"))
             .and(path(format!(
-                "api/v14/variables/d/{document_id}/w/{workspace_id}/e/{element_id}/variables"
+                "/api/v14/variables/d/{}/w/{}/e/{}/variables",
+                environment.document_id, environment.workspace_id, environment.element_id,
             )))
             .and(wiremock::matchers::body_json(expected_body))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({})))
@@ -220,9 +225,7 @@ mod tests {
         ];
 
         // When
-        let result = client
-            .set_variables(document_id, workspace_id, element_id, vars)
-            .await;
+        let result = client.set_variables(&environment, vars).await;
 
         // Then
         let requests = mock_server.received_requests().await.unwrap();
