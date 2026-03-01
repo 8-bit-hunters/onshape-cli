@@ -3,6 +3,14 @@ name = "onshape-cli"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "onshape_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "onshape-cli"
+path = "src/main.rs"
+
 [dependencies]
 base64 = "0.22.1"
 httpdate = "1.0.3"

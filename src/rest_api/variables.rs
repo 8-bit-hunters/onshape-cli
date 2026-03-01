@@ -4,6 +4,7 @@ use crate::rest_api::{API_VERSION, Client};
 use reqwest::Method;
 
 pub trait Variables: Client + HmacAuthentication {
+    #[allow(async_fn_in_trait)]
     async fn get_variables(
         &self,
         document_id: &str,

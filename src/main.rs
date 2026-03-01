@@ -1,10 +1,6 @@
-use crate::auth::Key;
-use crate::client::OnshapeClient;
-use crate::rest_api::variables::Variables;
-
-mod auth;
-mod client;
-mod rest_api;
+use onshape_api::auth::Key;
+use onshape_api::client::OnshapeClient;
+use onshape_api::rest_api::variables::Variables;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
