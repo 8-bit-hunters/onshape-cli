@@ -1,0 +1,13 @@
+document_id: c8af47d5c414c74f45aff6c6
+workspace_id: b3d4eafc98ed80272a5138ad
+element_id: 22288073c82884ebc2d8e151
+variables:
+  - name: test_1
+    type: LENGTH
+    description: this is from Rust
+    expression: "30 mm"
+
+  - name: test_2
+    type: ANGLE
+    description: this is also from Rust
+    expression: "25 degree"
