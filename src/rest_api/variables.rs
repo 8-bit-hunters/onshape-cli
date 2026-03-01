@@ -20,7 +20,7 @@ pub trait Variables: Client + HmacAuthentication {
             .expect("Failed to create URL endpoint");
 
         url.query_pairs_mut()
-            .append_pair("inclueValuesAndReferencedVariables", "true");
+            .append_pair("includeValuesAndReferencedVariables", "true");
 
         let headers = self
             .signed_headers(Method::GET, &url)
