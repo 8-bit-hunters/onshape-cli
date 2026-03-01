@@ -1,9 +1,10 @@
 use crate::auth::Key;
 use crate::client::OnshapeClient;
+use crate::rest_api::variables::Variables;
 
 mod auth;
 mod client;
-mod schema;
+mod rest_api;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,11 +19,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .base_url("https://cad.onshape.com")?
         .build()?;
 
-    let document_id = "c8af47d5c414c74f45aff6c6";
+    let did = "c8af47d5c414c74f45aff6c6";
+    let wid = "b3d4eafc98ed80272a5138ad";
+    let eid = "22288073c82884ebc2d8e151";
+    let tables = client.get_variables(did, wid, eid).await?;
 
-    let workspaces = client.get_document_workspaces(document_id).await?;
-
-    println!("{:#?}", workspaces);
+    for table in tables {
+        for var in table.variables {
+            println!("{:#?}", var);
+        }
+    }
 
     Ok(())
 }

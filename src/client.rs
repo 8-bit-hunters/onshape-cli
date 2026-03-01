@@ -1,6 +1,7 @@
 use crate::auth::{Authenticated, HmacAuthentication, Key};
-use crate::schema::WorkspaceInfo;
-use reqwest::{Client, Method};
+use crate::rest_api;
+use crate::rest_api::variables::Variables;
+use reqwest::Client;
 use std::fmt::{Display, Formatter};
 use url::Url;
 
@@ -16,26 +17,6 @@ impl OnshapeClient {
     pub fn builder() -> OnshapeClientBuilder {
         OnshapeClientBuilder::default()
     }
-
-    pub async fn get_document_workspaces(
-        &self,
-        did: &str,
-    ) -> Result<Vec<WorkspaceInfo>, reqwest::Error> {
-        let path = format!("/api/documents/d/{did}/workspaces");
-        let url = self.base_url.join(&path).unwrap();
-
-        let headers = self.signed_headers(Method::GET, &url).unwrap();
-
-        let response = self
-            .http
-            .get(url)
-            .headers(headers)
-            .send()
-            .await?
-            .error_for_status()?;
-
-        response.json::<Vec<WorkspaceInfo>>().await
-    }
 }
 
 impl Authenticated for OnshapeClient {
@@ -49,6 +30,18 @@ impl Authenticated for OnshapeClient {
 }
 
 impl HmacAuthentication for OnshapeClient {}
+
+impl rest_api::Client for OnshapeClient {
+    fn http(&self) -> &Client {
+        &self.http
+    }
+
+    fn base_url(&self) -> &Url {
+        &self.base_url
+    }
+}
+
+impl Variables for OnshapeClient {}
 
 pub struct OnshapeClientBuilder {
     access_key: Option<Key>,
