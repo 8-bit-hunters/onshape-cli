@@ -1,6 +1,7 @@
 use crate::auth::{Authenticated, HmacAuthentication, Key};
 use crate::schema::WorkspaceInfo;
 use reqwest::{Client, Method};
+use std::fmt::{Display, Formatter};
 use url::Url;
 
 #[derive(Debug)]
@@ -71,11 +72,11 @@ impl OnshapeClientBuilder {
         Ok(self)
     }
 
-    pub fn build(self) -> Result<OnshapeClient, &'static str> {
+    pub fn build(self) -> Result<OnshapeClient, BuildError> {
         let client = OnshapeClient {
-            access_key: self.access_key.ok_or("missing access key")?,
-            secret_key: self.secret_key.ok_or("missing secret key")?,
-            base_url: self.base_url.ok_or("missing base url")?,
+            access_key: self.access_key.ok_or(BuildError::MissingAccessKey)?,
+            secret_key: self.secret_key.ok_or(BuildError::MissingSecretKey)?,
+            base_url: self.base_url.ok_or(BuildError::MissingUrl)?,
             http: Client::new(),
         };
         Ok(client)
@@ -92,6 +93,27 @@ impl Default for OnshapeClientBuilder {
         }
     }
 }
+
+#[derive(Debug, PartialEq)]
+#[allow(clippy::enum_variant_names)]
+pub enum BuildError {
+    MissingAccessKey,
+    MissingSecretKey,
+    MissingUrl,
+}
+
+impl Display for BuildError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let message = match self {
+            BuildError::MissingAccessKey => "missing access key",
+            BuildError::MissingSecretKey => "missing secret key",
+            BuildError::MissingUrl => "missing base url",
+        };
+        write!(f, "{message}")
+    }
+}
+
+impl std::error::Error for BuildError {}
 
 #[cfg(test)]
 mod tests {
@@ -130,7 +152,7 @@ mod tests {
         let result = builder.build();
 
         // Then
-        assert_eq!(result.unwrap_err(), "missing access key");
+        assert_eq!(result.unwrap_err(), BuildError::MissingAccessKey);
     }
 
     #[test]
@@ -145,7 +167,7 @@ mod tests {
         let result = builder.build();
 
         // Then
-        assert_eq!(result.unwrap_err(), "missing secret key")
+        assert_eq!(result.unwrap_err(), BuildError::MissingSecretKey)
     }
 
     #[test]
