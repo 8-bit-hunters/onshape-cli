@@ -115,8 +115,8 @@ mod tests {
     #[test]
     fn when_all_fields_are_set() {
         // Given
-        let access_key = Key::new("access".to_string().into_bytes());
-        let secret_key = Key::new("secret".to_string().into_bytes());
+        let access_key = Key::from("access");
+        let secret_key = Key::from("secret");
         let url = "https://www.google.com/";
         let builder = OnshapeClientBuilder::default()
             .access_key(access_key.clone())
@@ -137,7 +137,7 @@ mod tests {
     fn when_missing_access_key() {
         // Given
         let builder = OnshapeClientBuilder::default()
-            .secret_key(Key::new("secret".to_string().into_bytes()))
+            .secret_key(Key::from("secret"))
             .base_url("https://cad.onshape.com")
             .expect("Failed to create builder");
 
@@ -152,7 +152,7 @@ mod tests {
     fn when_missing_secret_key() {
         // Given
         let builder = OnshapeClientBuilder::default()
-            .access_key(Key::new("access".to_string().into_bytes()))
+            .access_key(Key::from("access"))
             .base_url("https://cad.onshape.com")
             .expect("Failed to create builder");
 
@@ -167,8 +167,8 @@ mod tests {
     fn when_missing_base_url() {
         // Given
         let builder = OnshapeClientBuilder::default()
-            .access_key(Key::new("access".to_string().into_bytes()))
-            .secret_key(Key::new("secret".to_string().into_bytes()));
+            .access_key(Key::from("access"))
+            .secret_key(Key::from("secret"));
 
         // When
         let result = builder.build().expect("Failed to build client");
@@ -181,8 +181,8 @@ mod tests {
     fn when_invalid_url_is_provided() {
         // Given
         let builder = OnshapeClientBuilder::default()
-            .access_key(Key::new("access".to_string().into_bytes()))
-            .secret_key(Key::new("secret".to_string().into_bytes()));
+            .access_key(Key::from("access"))
+            .secret_key(Key::from("secret"));
 
         // When
         let result = builder.base_url("not a valid url");

@@ -24,8 +24,8 @@ impl Debug for Key {
 }
 
 impl Key {
-    pub fn new(inner: Vec<u8>) -> Self {
-        Self(Zeroizing::new(inner))
+    pub fn new(key: Vec<u8>) -> Self {
+        Self(Zeroizing::new(key))
     }
 
     pub fn as_bytes(&self) -> &[u8] {
@@ -34,6 +34,12 @@ impl Key {
 
     pub fn as_vector_of_bytes(&self) -> Vec<u8> {
         self.0.to_vec()
+    }
+}
+
+impl From<&str> for Key {
+    fn from(value: &str) -> Self {
+        Self(Zeroizing::new(value.to_string().into_bytes()))
     }
 }
 
