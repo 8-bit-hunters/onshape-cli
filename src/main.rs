@@ -1,7 +1,6 @@
 use crate::auth::Key;
 use crate::client::OnshapeClient;
 
-mod api;
 mod auth;
 mod client;
 mod schema;
