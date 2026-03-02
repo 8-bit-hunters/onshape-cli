@@ -3,7 +3,7 @@ use crate::rest_api::schema::VariableInfo;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct OnshapeEnvironment {
     pub document_id: String,
     pub workspace_id: String,
@@ -18,6 +18,7 @@ impl OnshapeEnvironment {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnshapeAuthentication {
     pub access_key: Key,
     pub secret_key: Key,
@@ -32,7 +33,7 @@ impl OnshapeAuthentication {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct VariableConfig {
     pub variables: Vec<VariableInfo>,
 }
