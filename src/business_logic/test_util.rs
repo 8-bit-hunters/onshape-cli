@@ -1,6 +1,6 @@
 use crate::auth::{Authenticated, HmacAuthentication, Key};
 use crate::configuration::OnshapeEnvironment;
-use crate::rest_api::Client;
+use crate::rest_api::HttpClient;
 use crate::rest_api::schema::VariableTable;
 use crate::rest_api::variables::Variables;
 use std::sync::Mutex;
@@ -43,7 +43,7 @@ impl Authenticated for MockClient {
     }
 }
 
-impl Client for MockClient {
+impl HttpClient for MockClient {
     fn http(&self) -> &reqwest::Client {
         todo!()
     }

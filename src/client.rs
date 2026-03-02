@@ -31,7 +31,7 @@ impl Authenticated for OnshapeClient {
 
 impl HmacAuthentication for OnshapeClient {}
 
-impl rest_api::Client for OnshapeClient {
+impl rest_api::HttpClient for OnshapeClient {
     fn http(&self) -> &Client {
         &self.http
     }

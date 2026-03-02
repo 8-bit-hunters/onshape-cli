@@ -5,7 +5,7 @@ pub mod variables;
 
 pub const API_VERSION: &str = "v14";
 
-pub trait Client {
+pub trait HttpClient {
     fn http(&self) -> &reqwest::Client;
     fn base_url(&self) -> &Url;
 }
