@@ -1,8 +1,9 @@
 use crate::auth::{Authenticated, HmacAuthentication, Key};
 use crate::configuration::OnshapeEnvironment;
 use crate::rest_api::HttpClient;
-use crate::rest_api::schema::VariableTable;
+use crate::rest_api::schema::{VariableInfo, VariableTable};
 use crate::rest_api::variables::Variables;
+use reqwest::Error;
 use std::sync::Mutex;
 use url::Url;
 
@@ -11,6 +12,7 @@ use url::Url;
 pub struct MockClient {
     pub result: Vec<VariableTable>,
     pub captured_environment: Mutex<Option<OnshapeEnvironment>>,
+    pub captured_variables: Mutex<Option<Vec<VariableInfo>>>,
 }
 
 impl MockClient {
@@ -28,6 +30,16 @@ impl Variables for MockClient {
     ) -> Result<Vec<VariableTable>, reqwest::Error> {
         *self.captured_environment.lock().unwrap() = Some(environment.clone());
         Ok(self.result.clone())
+    }
+
+    async fn set_variables(
+        &self,
+        environment: &OnshapeEnvironment,
+        variables: Vec<VariableInfo>,
+    ) -> Result<(), Error> {
+        *self.captured_environment.lock().unwrap() = Some(environment.clone());
+        *self.captured_variables.lock().unwrap() = Some(variables);
+        Ok(())
     }
 }
 
