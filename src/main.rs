@@ -1,3 +1,4 @@
+use onshape_api::business_logic::fetch_variables_from;
 use onshape_api::client::OnshapeClient;
 use onshape_api::configuration::{OnshapeAuthentication, OnshapeEnvironment, VariableConfig};
 use onshape_api::rest_api::variables::Variables;
@@ -21,16 +22,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let variables_to_add = VariableConfig::load_variables()?;
     println!("loaded variable config:\n{:#?}", variables_to_add);
 
-    let tables = client.get_variables(&environment).await?;
-
-    for table in &tables {
-        println!("Variable Table:");
-        for var in &table.variables {
-            println!("{:#?}", var);
-        }
-    }
-
-    let mut existing_variables = tables.first().unwrap().variables.clone();
+    let mut existing_variables = fetch_variables_from(&client, &environment).await?;
 
     let mut do_update = false;
 
