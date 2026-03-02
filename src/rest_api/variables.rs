@@ -1,10 +1,10 @@
 use crate::auth::HmacAuthentication;
 use crate::configuration::OnshapeEnvironment;
 use crate::rest_api::schema::{VariableInfo, VariableTable};
-use crate::rest_api::{API_VERSION, Client};
+use crate::rest_api::{API_VERSION, HttpClient};
 use reqwest::Method;
 
-pub trait Variables: Client + HmacAuthentication {
+pub trait Variables: HttpClient + HmacAuthentication {
     #[allow(async_fn_in_trait)]
     async fn get_variables(
         &self,
@@ -98,7 +98,7 @@ mod tests {
 
     impl Variables for MockClient {}
 
-    impl Client for MockClient {
+    impl HttpClient for MockClient {
         fn http(&self) -> &reqwest::Client {
             &self.http
         }
