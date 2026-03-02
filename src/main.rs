@@ -1,21 +1,17 @@
-use onshape_api::auth::Key;
 use onshape_api::client::OnshapeClient;
-use onshape_api::configuration::{OnshapeEnvironment, VariableConfig};
+use onshape_api::configuration::{OnshapeAuthentication, OnshapeEnvironment, VariableConfig};
 use onshape_api::rest_api::variables::Variables;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
 
-    let access_key = Key::new(std::env::var("ONSHAPE_ACCESS_KEY")?.into_bytes());
-    let secret_key = Key::new(std::env::var("ONSHAPE_SECRET_KEY")?.into_bytes());
-    println!(
-        "Got environmental variables:\n\tONSHAPE_ACCESS_KEY:{access_key}\n\tONSHAPE_SECRET_KEY:{secret_key}"
-    );
+    let config = OnshapeAuthentication::from_env()?;
+    println!("Onshape authentication loaded successfully.");
 
     let client = OnshapeClient::builder()
-        .access_key(access_key)
-        .secret_key(secret_key)
+        .access_key(config.access_key)
+        .secret_key(config.secret_key)
         .base_url("https://cad.onshape.com")?
         .build()?;
 

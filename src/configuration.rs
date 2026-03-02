@@ -1,3 +1,4 @@
+use crate::auth::Key;
 use crate::rest_api::schema::VariableInfo;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -14,6 +15,20 @@ impl OnshapeEnvironment {
         let contents = fs::read_to_string("config.yaml")?;
         let config: OnshapeEnvironment = serde_yaml::from_str(&contents)?;
         Ok(config)
+    }
+}
+
+pub struct OnshapeAuthentication {
+    pub access_key: Key,
+    pub secret_key: Key,
+}
+
+impl OnshapeAuthentication {
+    pub fn from_env() -> Result<Self, std::env::VarError> {
+        Ok(Self {
+            access_key: Key::new(std::env::var("ONSHAPE_ACCESS_KEY")?.into_bytes()),
+            secret_key: Key::new(std::env::var("ONSHAPE_SECRET_KEY")?.into_bytes()),
+        })
     }
 }
 
