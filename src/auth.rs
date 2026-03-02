@@ -8,7 +8,7 @@ use std::time::SystemTime;
 use url::Url;
 use zeroize::Zeroizing;
 
-#[derive(PartialEq, Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Key(Zeroizing<Vec<u8>>);
 
 impl Display for Key {
