@@ -1,8 +1,8 @@
-use crate::auth::{Authenticated, HmacAuthentication, Key};
-use crate::configuration::OnshapeEnvironment;
-use crate::rest_api::HttpClient;
-use crate::rest_api::schema::{VariableInfo, VariableTable};
-use crate::rest_api::variables::Variables;
+use onshape_api::auth::{Authenticated, HmacAuthentication, Key};
+use onshape_api::configuration::OnshapeEnvironment;
+use onshape_api::rest_api::HttpClient;
+use onshape_api::rest_api::schema::{VariableInfo, VariableTable};
+use onshape_api::rest_api::variables::Variables;
 use reqwest::Error;
 use std::sync::Mutex;
 use url::Url;
