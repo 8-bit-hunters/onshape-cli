@@ -36,7 +36,7 @@ cargo fmt
 
 ## verify
 
-> Runs the formatting, checking and testing procedures
+> Run the formatting, checking and testing procedures
 
 This task leveraging other tasks defined for this project to verify if the code functionality and quality.
 
@@ -58,4 +58,33 @@ set -e
 mask format
 mask test
 mask check
+```
+
+## doc
+
+> Build the documentation and host it locally
+
+The auto regeneration of the documents when a change happens is done via the
+[cargo-watch](https://watchexec.github.io/#cargo-watch) tool.
+
+📝 Note that the dependencies of the project are ignored for the documentation
+
+The generated documentation site is hosted with [browser-sync](https://browsersync.io/) tool.
+This tool assures that the browser page is reloaded when the documentation is regenerated.
+
+📝 Why is this functionality isn't officially supported: [#4966](https://github.com/rust-lang/cargo/issues/4966)
+
+```sh
+echo "Open the documentation site via this link: http://localhost:3000/onshape_cli/index.html"
+cargo watch -x "doc --no-deps" & \
+browser-sync start --server target/doc --files "target/doc/**/*.html" --directory --no-open
+```
+
+## install-doc-deps
+
+> Install the required dependencies to run the doc task
+
+```sh
+cargo install cargo-watch
+npm install -g browser-sync
 ```
