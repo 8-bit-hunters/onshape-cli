@@ -34,11 +34,11 @@
 //! }
 //!
 //! impl Authenticated for Client {
-//!     fn get_access_key(&self) -> &Key {
+//!     fn access_key(&self) -> &Key {
 //!        &self.access
 //!    }
 //!
-//!    fn get_secret_key(&self) -> &Key {
+//!    fn secret_key(&self) -> &Key {
 //!        &self.secret
 //!    }
 //! }
@@ -203,20 +203,20 @@ impl From<&str> for Key {
 /// }
 ///
 /// impl Authenticated for Credentials {
-///     fn get_access_key(&self) -> &Key {
+///     fn access_key(&self) -> &Key {
 ///        &self.access
 ///     }
 ///
-///     fn get_secret_key(&self) -> &Key {
+///     fn secret_key(&self) -> &Key {
 ///         &self.secret
 ///     }
 /// }
 /// ```
 pub trait Authenticated {
     /// Returns the access key used for authentication.
-    fn get_access_key(&self) -> &Key;
+    fn access_key(&self) -> &Key;
     /// Returns the secret key used for authentication.
-    fn get_secret_key(&self) -> &Key;
+    fn secret_key(&self) -> &Key;
 }
 
 /// Trait for generating HMAC-based authentication headers.
@@ -271,8 +271,8 @@ pub trait Authenticated {
 /// #
 /// # struct Client { access: Key, secret: Key }
 /// # impl Authenticated for Client {
-/// #     fn get_access_key(&self) -> &Key { &self.access }
-/// #     fn get_secret_key(&self) -> &Key { &self.secret }
+/// #     fn access_key(&self) -> &Key { &self.access }
+/// #     fn secret_key(&self) -> &Key { &self.secret }
 /// # }
 /// # impl HmacAuthentication for Client {}
 /// #
@@ -319,7 +319,7 @@ pub trait HmacAuthentication: Authenticated {
             format!("{method}\n{nonce}\n{auth_date}\n{content_type}\n{url_path}\n{url_query}\n")
                 .to_lowercase();
 
-        let key = hmac::Key::new(hmac::HMAC_SHA256, self.get_secret_key().as_bytes());
+        let key = hmac::Key::new(hmac::HMAC_SHA256, self.secret_key().as_bytes());
         let tag_bytes = Zeroizing::new(
             hmac::sign(&key, signing_string.as_bytes())
                 .as_ref()
@@ -329,7 +329,7 @@ pub trait HmacAuthentication: Authenticated {
 
         let signature = format!(
             "On {}:HmacSHA256:{}",
-            String::from_utf8(self.get_access_key().as_vector_of_bytes())?,
+            String::from_utf8(self.access_key().as_vector_of_bytes())?,
             hmac_base64
         );
 
