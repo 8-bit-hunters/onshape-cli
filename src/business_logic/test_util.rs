@@ -46,11 +46,11 @@ impl Variables for MockClient {
 impl HmacAuthentication for MockClient {}
 
 impl Authenticated for MockClient {
-    fn get_access_key(&self) -> &Key {
+    fn access_key(&self) -> &Key {
         todo!()
     }
 
-    fn get_secret_key(&self) -> &Key {
+    fn secret_key(&self) -> &Key {
         todo!()
     }
 }

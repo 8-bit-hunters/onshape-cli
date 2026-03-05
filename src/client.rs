@@ -20,11 +20,11 @@ impl OnshapeClient {
 }
 
 impl Authenticated for OnshapeClient {
-    fn get_access_key(&self) -> &Key {
+    fn access_key(&self) -> &Key {
         &self.access_key
     }
 
-    fn get_secret_key(&self) -> &Key {
+    fn secret_key(&self) -> &Key {
         &self.secret_key
     }
 }
