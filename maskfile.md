@@ -54,10 +54,9 @@ anyway 🤷‍️).
 
 ```sh
 clear
-set -e
-mask format
-mask test
-mask check
+mask format \
+  && mask test \
+  && mask check
 ```
 
 ## doc
