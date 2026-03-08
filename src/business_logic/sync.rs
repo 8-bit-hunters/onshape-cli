@@ -1,8 +1,27 @@
+//! Implements the core logic for the `sync` command.
+//!
+//! This module is responsible for orchestrating the entire synchronization process.
+//! It loads necessary configurations, builds and API client, fetches the current state
+//! from Onshape, compares it with the local configuration, and applies any
+//! necessary changes by calling the Onshape API.
 use onshape_api::client::OnshapeClient;
 use onshape_api::configuration::{OnshapeAuthentication, OnshapeEnvironment, VariableConfig};
 use onshape_api::rest_api::schema::VariableInfo;
 use onshape_api::rest_api::variables::Variables;
 
+/// The main entry point for the `sync` command logic.
+///
+/// This function performs the followings:
+///
+/// - Loads environment variables from `.env` file if present.
+/// - Loads application configuration from `config.yaml`.
+/// - Builds the [`OnshapeClient`].
+/// - Performs synchronization logic.
+///
+/// # Errors
+///
+/// This function will return an error if any of the configuration loading steps fail,
+/// or if there is an error during the API communication.
 pub async fn run_sync() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
 
@@ -26,6 +45,21 @@ pub async fn run_sync() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Compares the desired variables with existing variables and adds any that are missing.
+///
+/// This function fetches the current list of variables from the specified Onshape element.
+/// It then iterates through the `variables_to_add` list. If a variable from this list does
+/// not already exist in the remote element (matched by name), it is added to the list of
+/// variables to be posted back to Onshape.
+///
+/// ⚠ This function only **adds** new variables. It does not update the expressions of existing
+/// variables with the same name, or does it remove any variables.
+///
+/// # Arguments
+///
+/// - `client` - An API client that implements the [`Variables`] trait.
+/// - `environment` - The target Onshape document context.
+/// - `variables_to_add` - A vector of [`VariableInfo`] structs of representing the desired state.
 async fn sync_variables(
     client: &impl Variables,
     environment: &OnshapeEnvironment,
@@ -52,6 +86,18 @@ async fn sync_variables(
     Ok(())
 }
 
+/// Fetches the list of variables from the first variable table in an Onshape element.
+///
+/// # Returns
+///
+/// The variables from the **first** [`VariableTable`](onshape_api::rest_api::schema::VariableTable)
+/// from the response. If the response is empty or contains no variable tables,
+/// it returns an empty vector.
+///
+/// # Arguments
+///
+/// - `client` - An API client that implements the [`Variables`] trait.
+/// - `environment` - The target Onshape document context.
 async fn fetch_variables_from(
     client: &impl Variables,
     environment: &OnshapeEnvironment,
