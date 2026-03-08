@@ -17,7 +17,7 @@ struct Args {
 enum Commands {
     /// Sync the local configuration with the Onshape document.
     ///
-    /// This command reads the `config.yaml` file and updates the variables
+    /// This command reads the `.onshape-cli-config.yaml` file and updates the variables
     /// in the configured Onshape document, workspace, and element to match.
     Sync,
 }

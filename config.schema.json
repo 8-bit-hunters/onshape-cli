@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Config",
-  "description": "A single, unified struct representing the entire `config.yaml` file.",
+  "description": "A single, unified struct representing the entire `.onshape-cli-config.yaml` file.",
   "type": "object",
   "properties": {
     "document_id": {

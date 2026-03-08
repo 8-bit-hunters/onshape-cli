@@ -6,7 +6,7 @@
 //!
 //! # Configuration Sources
 //!
-//! - **File-based (`config.yaml`):** Used for defining the target Onshape
+//! - **File-based (`.onshape-cli-config.yaml`):** Used for defining the target Onshape
 //!   document context (`OnshapeEnvironment`) and specifying the design variables to be
 //!   manipulated (`VariableConfig`).
 //! - **Environment-based:** Used for securely supplying API credentials (`OnshapeAuthentication`)
@@ -17,7 +17,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
-/// A single, unified struct representing the entire `config.yaml` file.
+const CONFIG_FILE_NAME: &str = ".onshape-cli-config.yaml";
+
+/// A single, unified struct representing the entire `.onshape-cli-config.yaml` file.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, JsonSchema)]
 pub struct Config {
     #[serde(flatten)]
@@ -38,15 +40,15 @@ pub struct OnshapeEnvironment {
 }
 
 impl OnshapeEnvironment {
-    /// Loads the Onshape environment configuration from `config.yaml`.
+    /// Loads the Onshape environment configuration from `.onshape-cli-config.yaml`.
     ///
     /// # Errors
     ///
     /// This finction will return an error if:
-    /// - `config.yaml` cannot be found or read
-    /// - The contents of `config.yaml` cannot be deserialized into an `OnshapeEnvironment`.
+    /// - `.onshape-cli-config.yaml` cannot be found or read
+    /// - The contents of `.onshape-cli-config.yaml` cannot be deserialized into an `OnshapeEnvironment`.
     pub fn load_config() -> Result<OnshapeEnvironment, Box<dyn std::error::Error>> {
-        let contents = fs::read_to_string("config.yaml")?;
+        let contents = fs::read_to_string(CONFIG_FILE_NAME)?;
         let config: OnshapeEnvironment = serde_yaml::from_str(&contents)?;
         Ok(config)
     }
@@ -82,15 +84,15 @@ pub struct VariableConfig {
 }
 
 impl VariableConfig {
-    /// Loads the variables configurations from `config.yaml`.
+    /// Loads the variables configurations from `.onshape-cli-config.yaml`.
     ///
     /// # Errors
     ///
     /// This function will return an error if:
-    /// - `config.yaml` cannot be found or read.
-    /// - The `variables` field in `config.yaml` cannot be deserialized.
+    /// - `.onshape-cli-config.yaml` cannot be found or read.
+    /// - The `variables` field in `.onshape-cli-config.yaml` cannot be deserialized.
     pub fn load_variables() -> Result<Vec<VariableInfo>, Box<dyn std::error::Error>> {
-        let contents = fs::read_to_string("config.yaml")?;
+        let contents = fs::read_to_string(CONFIG_FILE_NAME)?;
         let config: VariableConfig = serde_yaml::from_str(&contents)?;
         Ok(config.variables)
     }

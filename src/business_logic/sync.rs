@@ -14,7 +14,7 @@ use onshape_api::rest_api::variables::Variables;
 /// This function performs the followings:
 ///
 /// - Loads environment variables from `.env` file if present.
-/// - Loads application configuration from `config.yaml`.
+/// - Loads application configuration from `.onshape-cli-config.yaml`.
 /// - Builds the [`OnshapeClient`].
 /// - Performs synchronization logic.
 ///
