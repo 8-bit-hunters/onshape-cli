@@ -1,3 +1,26 @@
+//! Provides the primary client for interacting with the Onshape API.
+//!
+//! This module contains the [`OnshapeClient`], which is the main entry point for
+//! making API calls. It holds authentication details and an HTTP client.
+//! The client is configured and created using the [`OnshapeClientBuilder`].
+//!
+//! # Example
+//!
+//! ```
+//! use onshape_api::client::OnshapeClient;
+//! use onshape_api::auth::Key;
+//!
+//! let access_key = Key::from("YOUR_ACCESS_KEY");
+//! let secret_key = Key::from("YOUR_SECRET_KEY");
+//!
+//! let client = OnshapeClient::builder()
+//!     .access_key(access_key)
+//!     .secret_key(secret_key)
+//!     .build()
+//!     .expect("Failed to build client");
+//!
+//! // Now you can use the client to make API calls.
+//! ```
 use crate::auth::{Authenticated, HmacAuthentication, Key};
 use crate::rest_api;
 use crate::rest_api::variables::Variables;
@@ -5,6 +28,14 @@ use reqwest::Client;
 use std::fmt::{Display, Formatter};
 use url::Url;
 
+/// The main client for making authenticated requests to the Onshape API.
+///
+/// An `OnshapeClient` is created using [`OnshapeClient::builder()`]. It
+/// encapsulates the authentication keys, the base API URL, and persistent
+/// `request::Client`.
+///
+/// The client implements various traits (e.g., [`Variables`]) which provide
+/// the actual API endpoint methods.
 #[derive(Debug)]
 pub struct OnshapeClient {
     access_key: Key,
@@ -14,11 +45,15 @@ pub struct OnshapeClient {
 }
 
 impl OnshapeClient {
+    /// Returns a new [`OnshapeClientBuilder`] to construct a client.
+    ///
+    /// This is the standard entry point for creating an `OnshapeClient`.
     pub fn builder() -> OnshapeClientBuilder {
         OnshapeClientBuilder::default()
     }
 }
 
+/// Provides the authentication keys required for signing requests.
 impl Authenticated for OnshapeClient {
     fn access_key(&self) -> &Key {
         &self.access_key
@@ -29,8 +64,10 @@ impl Authenticated for OnshapeClient {
     }
 }
 
+/// A marker trait indicating the client uses HMAC-based request signing.
 impl HmacAuthentication for OnshapeClient {}
 
+/// Provides the underlying `request` HTTP client and base URL to REST API implementation.
 impl rest_api::HttpClient for OnshapeClient {
     fn http(&self) -> &Client {
         &self.http
@@ -41,8 +78,14 @@ impl rest_api::HttpClient for OnshapeClient {
     }
 }
 
+/// Provides the concrete implementation for the `Variables` API endpoint group.
 impl Variables for OnshapeClient {}
 
+/// A builder for creating an [`OnshapeClient].
+///
+/// It is constructed using [`OnshapeClient::builder()`].
+///
+/// ⚠ All fields must be set before calling [`build()`](OnshapeClientBuilder::build).
 pub struct OnshapeClientBuilder {
     access_key: Option<Key>,
     secret_key: Option<Key>,
@@ -50,21 +93,36 @@ pub struct OnshapeClientBuilder {
 }
 
 impl OnshapeClientBuilder {
+    /// Sets the API access key.
     pub fn access_key(mut self, key: Key) -> Self {
         self.access_key = Some(key);
         self
     }
 
+    /// Sets the API secret key.
     pub fn secret_key(mut self, key: Key) -> Self {
         self.secret_key = Some(key);
         self
     }
 
+    /// Sets the base URL for the Onshape API.
+    ///
+    /// If not set, it defaults to `https://cad.onshape.com`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the provided string is not a valid URL.
     pub fn base_url(mut self, url: &str) -> Result<Self, url::ParseError> {
         self.base_url = Some(Url::parse(url)?);
         Ok(self)
     }
 
+    /// Consumes the builder and returns a configured [`OnshapeClient`].
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`BuildError`] if any of the required fields
+    /// have not been set.
     pub fn build(self) -> Result<OnshapeClient, BuildError> {
         let client = OnshapeClient {
             access_key: self.access_key.ok_or(BuildError::MissingAccessKey)?,
@@ -76,6 +134,7 @@ impl OnshapeClientBuilder {
     }
 }
 
+/// Provides a default builder with the base URL set to `https://cad.onshape.com`.
 impl Default for OnshapeClientBuilder {
     fn default() -> Self {
         let default_url = Url::parse("https://cad.onshape.com").ok();
@@ -87,11 +146,15 @@ impl Default for OnshapeClientBuilder {
     }
 }
 
+/// An error that can occur when building an [`OnshapeClient`].
 #[derive(Debug, PartialEq)]
 #[allow(clippy::enum_variant_names)]
 pub enum BuildError {
+    /// The access key was not provided.
     MissingAccessKey,
+    /// The secret key was not provided.
     MissingSecretKey,
+    /// The base URL was not provided or was invalid.
     MissingUrl,
 }
 
