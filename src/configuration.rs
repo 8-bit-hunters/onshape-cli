@@ -13,15 +13,24 @@
 //!   without hardcoding them in files.
 use crate::auth::Key;
 use crate::rest_api::schema::VariableInfo;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fs;
+
+/// A single, unified struct representing the entire `config.yaml` file.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, JsonSchema)]
+pub struct Config {
+    #[serde(flatten)]
+    pub onshape_environment: OnshapeEnvironment,
+    pub variables: Vec<VariableInfo>,
+}
 
 /// Represents the Onshape document context, including document,
 /// workspace, and element IDs.
 ///
 /// See the [Onshape API Request Documentation](https://onshape-public.github.io/docs/api-intro/#onshape-api-request)
 /// for more information about what are them and how to get them.
-#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, JsonSchema)]
 pub struct OnshapeEnvironment {
     pub document_id: String,
     pub workspace_id: String,

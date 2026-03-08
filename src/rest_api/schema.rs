@@ -4,6 +4,8 @@
 //! This module contains `struct`s and `enum`s that represent the JSON payloads
 //! exchanged with the Onshape API. These types are designed to be serialized
 //! and deserialized using the [`serde`] framework.
+
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// Represents basic information about an Onshape workspace.
@@ -27,7 +29,7 @@ pub struct VariableTable {
 }
 
 /// Variable in a variable table.
-#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, JsonSchema)]
 #[allow(dead_code)]
 pub struct VariableInfo {
     /// Variable name.
@@ -48,7 +50,7 @@ pub struct VariableInfo {
 }
 
 /// The enumeration of the possible data types for variables in Onshape.
-#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Copy, Clone)]
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Copy, Clone, JsonSchema)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum VariableType {
     Length,
