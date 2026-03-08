@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "description": "A single, unified struct representing the entire `config.yaml` file.",
+  "type": "object",
+  "properties": {
+    "document_id": {
+      "type": "string"
+    },
+    "element_id": {
+      "type": "string"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/VariableInfo"
+      }
+    },
+    "workspace_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "document_id",
+    "workspace_id",
+    "element_id",
+    "variables"
+  ],
+  "$defs": {
+    "VariableInfo": {
+      "description": "Variable in a variable table.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "Variable description.",
+          "type": "string"
+        },
+        "expression": {
+          "description": "Variable expression.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Variable name.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Variable type name, from FeatureScript VariableType.",
+          "$ref": "#/$defs/VariableType"
+        },
+        "value": {
+          "description": "Variable formatted value.\n\n📝 This field is skipped during serialization (i.e., not sent in requests\nbut can be present in responses).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "expression",
+        "description"
+      ]
+    },
+    "VariableType": {
+      "description": "The enumeration of the possible data types for variables in Onshape.",
+      "type": "string",
+      "enum": [
+        "LENGTH",
+        "ANGLE",
+        "NUMBER",
+        "ANY",
+        "UNKNOWN"
+      ]
+    }
+  }
+}
