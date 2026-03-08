@@ -1,0 +1,12 @@
+document_id: "doc123"
+workspace_id: "ws123"
+element_id: "el123"
+variables:
+  - name: "length"
+    type: "LENGTH"
+    expression: "10 mm"
+    description: "The length of the part."
+  - name: "width"
+    type: "LENGTH"
+    expression: "20 mm"
+    description: "The width of the part."

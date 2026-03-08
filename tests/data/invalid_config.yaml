@@ -1,0 +1,4 @@
+document_id: "doc123"
+workspace_id: 1234 # Invalid: Should be a string
+element_id: "el123"
+variables: "not_a_list" # Invalid: Should be a list of objects

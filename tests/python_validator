@@ -1,0 +1,42 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = [
+#     "PyYAML",
+#     "jsonschema",
+# ]
+# ///
+
+import sys
+import yaml
+import json
+from jsonschema import validate, ValidationError
+
+SCHEMA_PATH = sys.argv[1]
+CONFIG_PATH = sys.argv[2]
+
+try:
+    with open(SCHEMA_PATH, "r") as f:
+        schema = json.load(f)
+
+    with open(CONFIG_PATH, "r") as f:
+        config_data = yaml.safe_load(f)
+
+    validate(instance=config_data, schema=schema)
+    print("Python script: Configuration validated successfully.")
+    sys.exit(0)
+except FileNotFoundError:
+    print(
+        f"Python script error: Schema or config file not found. Schema: {SCHEMA_PATH},"
+        f" Config: {CONFIG_PATH}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+except ValidationError as e:
+    print(
+        f"Python script error: Validation failed for {CONFIG_PATH}: {e.message}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+except Exception as e:
+    print(f"Python script error: An unexpected error occured: {e}", file=sys.stderr)
+    sys.exit(1)
