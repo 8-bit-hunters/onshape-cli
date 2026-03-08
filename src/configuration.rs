@@ -1,8 +1,26 @@
+//! Manages application configuration for the Onshape CLI.
+//!
+//! This module defines the data structures and functions required to load configuration
+//! from both static files and environment variables. It is the single source of truth for
+//! parameters that control the application's connection to Onshape and the operations it performs.
+//!
+//! # Configuration Sources
+//!
+//! - **File-based (`config.yaml`):** Used for defining the target Onshape
+//!   document context (`OnshapeEnvironment`) and specifying the design variables to be
+//!   manipulated (`VariableConfig`).
+//! - **Environment-based:** Used for securely supplying API credentials (`OnshapeAuthentication`)
+//!   without hardcoding them in files.
 use crate::auth::Key;
 use crate::rest_api::schema::VariableInfo;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
+/// Represents the Onshape document context, including document,
+/// workspace, and element IDs.
+///
+/// See the [Onshape API Request Documentation](https://onshape-public.github.io/docs/api-intro/#onshape-api-request)
+/// for more information about what are them and how to get them.
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct OnshapeEnvironment {
     pub document_id: String,
@@ -11,6 +29,13 @@ pub struct OnshapeEnvironment {
 }
 
 impl OnshapeEnvironment {
+    /// Loads the Onshape environment configuration from `config.yaml`.
+    ///
+    /// # Errors
+    ///
+    /// This finction will return an error if:
+    /// - `config.yaml` cannot be found or read
+    /// - The contents of `config.yaml` cannot be deserialized into an `OnshapeEnvironment`.
     pub fn load_config() -> Result<OnshapeEnvironment, Box<dyn std::error::Error>> {
         let contents = fs::read_to_string("config.yaml")?;
         let config: OnshapeEnvironment = serde_yaml::from_str(&contents)?;
@@ -18,6 +43,7 @@ impl OnshapeEnvironment {
     }
 }
 
+/// Holds the Onshape API authentication keys.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnshapeAuthentication {
     pub access_key: Key,
@@ -25,6 +51,13 @@ pub struct OnshapeAuthentication {
 }
 
 impl OnshapeAuthentication {
+    /// Creates an `OnshapeAuthentication` instance by reading credentials from environment variables.
+    ///
+    /// It expects `ONSHAPE_ACCESS_KEY` and `ONSHAPE_SECRET_KEY` to be set.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an error if either of the environment variables is not set.
     pub fn from_env() -> Result<Self, std::env::VarError> {
         Ok(Self {
             access_key: Key::new(std::env::var("ONSHAPE_ACCESS_KEY")?.into_bytes()),
@@ -33,12 +66,20 @@ impl OnshapeAuthentication {
     }
 }
 
+/// Represents the configuration for variables to be updated in the Onshape document.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct VariableConfig {
     pub variables: Vec<VariableInfo>,
 }
 
 impl VariableConfig {
+    /// Loads the variables configurations from `config.yaml`.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an error if:
+    /// - `config.yaml` cannot be found or read.
+    /// - The `variables` field in `config.yaml` cannot be deserialized.
     pub fn load_variables() -> Result<Vec<VariableInfo>, Box<dyn std::error::Error>> {
         let contents = fs::read_to_string("config.yaml")?;
         let config: VariableConfig = serde_yaml::from_str(&contents)?;
