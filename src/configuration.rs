@@ -16,8 +16,29 @@ use crate::rest_api::schema::VariableInfo;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::path::PathBuf;
+use thiserror::Error;
 
 const CONFIG_FILE_NAME: &str = ".onshape-cli-config.yaml";
+
+/// Error type for configuration-related failures.
+#[derive(Debug, Error)]
+pub enum ConfigError {
+    #[error("Could not read configuration file: {path:?}")]
+    Io {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("Could not parse configuration file: {path:?}. Invalid format.")]
+    Parse {
+        path: PathBuf,
+        #[source]
+        source: serde_yaml::Error,
+    },
+    #[error("Missing required environment variable: {name}")]
+    MissingEnvVar { name: String },
+}
 
 /// A single, unified struct representing the entire `.onshape-cli-config.yaml` file.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, JsonSchema)]
@@ -44,12 +65,20 @@ impl OnshapeEnvironment {
     ///
     /// # Errors
     ///
-    /// This finction will return an error if:
+    /// This function will return an error if:
     /// - `.onshape-cli-config.yaml` cannot be found or read
     /// - The contents of `.onshape-cli-config.yaml` cannot be deserialized into an `OnshapeEnvironment`.
-    pub fn load_config() -> Result<OnshapeEnvironment, Box<dyn std::error::Error>> {
-        let contents = fs::read_to_string(CONFIG_FILE_NAME)?;
-        let config: OnshapeEnvironment = serde_yaml::from_str(&contents)?;
+    pub fn load_config() -> Result<OnshapeEnvironment, ConfigError> {
+        let config_file = PathBuf::from(CONFIG_FILE_NAME);
+        let contents = fs::read_to_string(&config_file).map_err(|e| ConfigError::Io {
+            path: config_file.clone(),
+            source: e,
+        })?;
+        let config: OnshapeEnvironment =
+            serde_yaml::from_str(&contents).map_err(|e| ConfigError::Parse {
+                path: config_file.clone(),
+                source: e,
+            })?;
         Ok(config)
     }
 }
@@ -69,10 +98,22 @@ impl OnshapeAuthentication {
     /// # Errors
     ///
     /// This function will return an error if either of the environment variables is not set.
-    pub fn from_env() -> Result<Self, std::env::VarError> {
+    pub fn from_env() -> Result<Self, ConfigError> {
         Ok(Self {
-            access_key: Key::new(std::env::var("ONSHAPE_ACCESS_KEY")?.into_bytes()),
-            secret_key: Key::new(std::env::var("ONSHAPE_SECRET_KEY")?.into_bytes()),
+            access_key: Key::new(
+                std::env::var("ONSHAPE_ACCESS_KEY")
+                    .map_err(|_| ConfigError::MissingEnvVar {
+                        name: "ONSHAPE_ACCESS_KEY".to_string(),
+                    })?
+                    .into_bytes(),
+            ),
+            secret_key: Key::new(
+                std::env::var("ONSHAPE_SECRET_KEY")
+                    .map_err(|_| ConfigError::MissingEnvVar {
+                        name: "ONSHAPE_SECRET_KEY".to_string(),
+                    })?
+                    .into_bytes(),
+            ),
         })
     }
 }
@@ -91,9 +132,17 @@ impl VariableConfig {
     /// This function will return an error if:
     /// - `.onshape-cli-config.yaml` cannot be found or read.
     /// - The `variables` field in `.onshape-cli-config.yaml` cannot be deserialized.
-    pub fn load_variables() -> Result<Vec<VariableInfo>, Box<dyn std::error::Error>> {
-        let contents = fs::read_to_string(CONFIG_FILE_NAME)?;
-        let config: VariableConfig = serde_yaml::from_str(&contents)?;
+    pub fn load_variables() -> Result<Vec<VariableInfo>, ConfigError> {
+        let config_file = PathBuf::from(CONFIG_FILE_NAME);
+        let contents = fs::read_to_string(&config_file).map_err(|e| ConfigError::Io {
+            path: config_file.clone(),
+            source: e,
+        })?;
+        let config: VariableConfig =
+            serde_yaml::from_str(&contents).map_err(|e| ConfigError::Parse {
+                path: config_file.clone(),
+                source: e,
+            })?;
         Ok(config.variables)
     }
 }

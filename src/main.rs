@@ -1,6 +1,6 @@
 use crate::business_logic::sync::run_sync;
+use anyhow::Result;
 use clap::{Parser, Subcommand};
-
 pub mod business_logic;
 
 /// A Simple CLI application to interact with Onshape.
@@ -26,7 +26,7 @@ enum Commands {
 ///
 /// It parses command-line arguments and executes the requested command.
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<()> {
     let args = Args::parse();
 
     match args.command {

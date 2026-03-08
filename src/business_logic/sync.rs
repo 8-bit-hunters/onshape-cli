@@ -22,7 +22,7 @@ use onshape_api::rest_api::variables::Variables;
 ///
 /// This function will return an error if any of the configuration loading steps fail,
 /// or if there is an error during the API communication.
-pub async fn run_sync() -> Result<(), Box<dyn std::error::Error>> {
+pub async fn run_sync() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
 
     let config = OnshapeAuthentication::from_env()?;
@@ -64,7 +64,7 @@ async fn sync_variables(
     client: &impl Variables,
     environment: &OnshapeEnvironment,
     variables_to_add: Vec<VariableInfo>,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> anyhow::Result<()> {
     let mut existing = fetch_variables_from(client, environment).await?;
 
     let mut changed = false;
@@ -101,7 +101,7 @@ async fn sync_variables(
 async fn fetch_variables_from(
     client: &impl Variables,
     environment: &OnshapeEnvironment,
-) -> Result<Vec<VariableInfo>, Box<dyn std::error::Error>> {
+) -> anyhow::Result<Vec<VariableInfo>> {
     Ok(client
         .get_variables(environment)
         .await?
