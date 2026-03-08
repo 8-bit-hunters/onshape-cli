@@ -87,3 +87,20 @@ browser-sync start --server target/doc --files "target/doc/**/*.html" --director
 cargo install cargo-watch
 npm install -g browser-sync
 ```
+
+
+## config-schema-gen
+
+> Generate the JSON schema for the configuration file.
+
+Because the configuration should be modifiable from a Python script, the configuration schema
+should be available for the user to be able to import and export data from the configuration file.
+
+The following command can be run to regenerate the schema when a changed happened in the configuration
+file's structure:
+
+💡 Maybe look into how to do this automatically in the future 🤔
+
+```sh
+cargo run --bin generate_schema > config.schema.json
+```
